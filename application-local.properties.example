@@ -1,0 +1,7 @@
+# Copy this file to application-local.properties in the project root and fill in your own values.
+# The copied file is ignored by Git. Never commit real credentials.
+# Environment variables DB_URL, DB_USER and DB_PASSWORD can be used instead of this file.
+
+DB_URL=jdbc:mysql://localhost:3306/YOUR_DATABASE_NAME
+DB_USER=YOUR_DATABASE_USERNAME
+DB_PASSWORD=YOUR_DATABASE_PASSWORD

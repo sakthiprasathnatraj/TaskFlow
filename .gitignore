@@ -31,3 +31,37 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local secrets and environment files ###
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secret.properties
+application-secret.yml
+application-secret.yaml
+*.local.properties
+*.local.yml
+*.secret.properties
+*.secret.yml
+secrets.properties
+config/local/
+
+### Private keys and certificates ###
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+
+### Local databases and logs ###
+*.db
+*.sqlite
+*.sqlite3
+*.log
+logs/

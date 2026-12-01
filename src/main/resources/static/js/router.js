@@ -7,6 +7,8 @@
  */
 
 import { icon, initIcons } from './icons.js';
+import { getSearchTerm, hasActiveSearch, subscribe } from './store.js';
+import { bindSearchResultEvents, renderSearchResultsPage } from './searchView.js';
 
 const DEFAULT_PATH = '/dashboard';
 
@@ -188,17 +190,22 @@ function renderSettings(route) {
     </section>`;
 }
 
-function renderCurrentRoute() {
+export function renderCurrentRoute() {
   const path = getActivePath();
   const route = ROUTES.find((item) => item.path === path) || ROUTES.find((item) => item.path === DEFAULT_PATH);
   const container = document.querySelector('[data-route-outlet] .page-container');
   if (!container) return;
 
-  container.innerHTML = typeof route.render === 'function'
-    ? route.render(route)
-    : route.path === '/settings' ? renderSettings(route) : renderPreview(route);
+  const term = getSearchTerm();
+  const isSearch = term.length > 0;
 
-  document.title = `${route.title} · TaskFlow`;
+  container.innerHTML = isSearch
+    ? renderSearchResultsPage(term)
+    : typeof route.render === 'function'
+      ? route.render(route)
+      : route.path === '/settings' ? renderSettings(route) : renderPreview(route);
+
+  document.title = isSearch ? `Search results · TaskFlow` : `${route.title} · TaskFlow`;
 
   document.querySelectorAll('.nav-link').forEach((link) => {
     const isActive = link.getAttribute('href') === `#${route.path}`;
@@ -211,9 +218,12 @@ function renderCurrentRoute() {
   if (topbarTitle) topbarTitle.textContent = route.label;
 
   const main = document.querySelector('[data-route-outlet]');
+  const searchInput = document.querySelector('[data-search-input]');
+  const searchFocused = searchInput && document.activeElement === searchInput;
   if (main) {
     main.scrollTop = 0;
-    if (hasRendered) main.focus({ preventScroll: true });
+    // Never steal focus from the topbar search while the user is typing.
+    if (hasRendered && !searchFocused) main.focus({ preventScroll: true });
   }
   hasRendered = true;
 
@@ -227,6 +237,21 @@ function renderCurrentRoute() {
 
 /** Attaches route listeners and performs the initial render. */
 export function startRouter() {
-  window.addEventListener('hashchange', renderCurrentRoute);
+  let searchActive = hasActiveSearch();
+
+  window.addEventListener('hashchange', () => {
+    searchActive = hasActiveSearch();
+    renderCurrentRoute();
+  });
+
+  // Keep the outlet on the results view while a search is active, and restore
+  // the normal route as soon as the query is cleared.
+  subscribe(() => {
+    const active = hasActiveSearch();
+    if (active || active !== searchActive) renderCurrentRoute();
+    searchActive = active;
+  });
+
+  bindSearchResultEvents();
   renderCurrentRoute();
 }

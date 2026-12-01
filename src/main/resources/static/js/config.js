@@ -14,12 +14,16 @@ const DEFAULTS = Object.freeze({
   appName: 'TaskFlow',
   // Relative by default: the frontend is served by the same Spring Boot app.
   apiBaseUrl: '/api',
-  // Until the /api/tasks endpoints exist, pages use the isolated, labeled mock module.
-  useMockData: true,
+  // Backend mode by default. Enable preview data with:
+  //   window.TASKFLOW_CONFIG = { useMockData: true };
+  useMockData: false,
+  // Local-only display identity; no authentication or backend profile exists.
+  defaultDisplayName: 'Alex Morgan',
   storageKeys: Object.freeze({
     theme: 'taskflow.theme',
     sidebarCollapsed: 'taskflow.sidebar.collapsed',
-    preferences: 'taskflow.preferences'
+    preferences: 'taskflow.preferences',
+    displayName: 'taskflow.profile.displayName'
   })
 });
 

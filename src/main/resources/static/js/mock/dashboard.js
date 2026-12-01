@@ -1,11 +1,10 @@
 /**
- * Isolated mock data for the Phase 2 dashboard preview.
+ * Shared mock task source for preview mode.
  *
  * IMPORTANT: Everything exported here is synthetic preview data. It is NOT a
  * database result, NOT a MySQL response and NOT connected to any backend API.
- * When the /api/tasks endpoints are implemented, replace this module with an
- * API-backed repository. UI components must keep deriving their values from
- * that source instead of hardcoding demo statistics.
+ * The task collection below is the single mock collection used by the shared
+ * repository; it persists for the current application session only.
  */
 
 import { CONFIG } from '../config.js';
@@ -60,12 +59,91 @@ export function isMockDataEnabled() {
   return CONFIG.useMockData !== false;
 }
 
-/** Returns copies so preview mutations never alter the source data. */
-export function getDashboardSnapshot() {
-  return TASKS.map((task) => ({
+function copyTask(task) {
+  return {
     ...task,
-    assignee: { ...task.assignee }
-  }));
+    assignee: { ...(task.assignee || {}) }
+  };
+}
+
+/**
+ * Normalizes a preview task to the same shape the API layer returns, so both
+ * data sources are interchangeable for every page.
+ */
+function normalizeMockTask(task) {
+  const source = task || {};
+  return {
+    id: source.id,
+    title: String(source.title ?? ''),
+    description: typeof source.description === 'string' ? source.description : '',
+    priority: ['low', 'medium', 'high'].includes(source.priority) ? source.priority : 'medium',
+    status: ['todo', 'in-progress', 'completed'].includes(source.status) ? source.status : 'todo',
+    dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(source.dueDate ?? '')) ? source.dueDate : '',
+    createdAt: String(source.createdAt ?? source.updatedAt ?? ''),
+    updatedAt: String(source.updatedAt ?? ''),
+    project: String(source.project ?? ''),
+    assignee: {
+      initials: String(source.assignee?.initials ?? ''),
+      name: String(source.assignee?.name ?? '')
+    }
+  };
+}
+
+/** The single mutable mock collection for the current browser session. */
+let mockTasks = TASKS.map(copyTask);
+
+/** Returns copies so preview mutations never alter the source data. */
+export function listMockTasks() {
+  return mockTasks.map(copyTask).map(normalizeMockTask);
+}
+
+/** Backwards-compatible dashboard snapshot, now backed by the shared collection. */
+export function getDashboardSnapshot() {
+  return listMockTasks();
+}
+
+export function getMockTask(id) {
+  const task = mockTasks.find((item) => String(item.id) === String(id));
+  return task ? normalizeMockTask(copyTask(task)) : null;
+}
+
+export function createMockTask(input = {}) {
+  const preview = createPreviewTask(input);
+  const created = normalizeMockTask({
+    ...preview,
+    description: typeof input.description === 'string' ? input.description : '',
+    status: ['todo', 'in-progress', 'completed'].includes(input.status) ? input.status : preview.status,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  });
+  mockTasks = [created, ...mockTasks];
+  return normalizeMockTask(copyTask(created));
+}
+
+export function updateMockTask(id, input = {}) {
+  const index = mockTasks.findIndex((item) => String(item.id) === String(id));
+  if (index === -1) return null;
+
+  const current = mockTasks[index];
+  const updated = normalizeMockTask({
+    ...current,
+    title: String(input.title ?? current.title),
+    description: typeof input.description === 'string' ? input.description : current.description,
+    priority: ['low', 'medium', 'high'].includes(input.priority) ? input.priority : current.priority,
+    status: ['todo', 'in-progress', 'completed'].includes(input.status) ? input.status : current.status,
+    dueDate: /^\d{4}-\d{2}-\d{2}$/.test(String(input.dueDate ?? '')) ? input.dueDate : '',
+    updatedAt: new Date().toISOString()
+  });
+
+  mockTasks[index] = updated;
+  return normalizeMockTask(copyTask(updated));
+}
+
+export function removeMockTask(id) {
+  const index = mockTasks.findIndex((item) => String(item.id) === String(id));
+  if (index === -1) return false;
+  mockTasks.splice(index, 1);
+  return true;
 }
 
 export function getProductivitySeries() {
