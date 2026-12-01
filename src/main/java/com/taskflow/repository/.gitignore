@@ -1,0 +1,23 @@
+
+# Maven build output
+target/
+
+# VS Code temporary files
+.vscode/*.log
+
+# Java logs
+*.log
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Operating system files
+.DS_Store
+Thumbs.db

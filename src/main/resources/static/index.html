@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-sidebar="expanded">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="TaskFlow — a calm, focused workspace for planning and tracking work." />
+  <title>TaskFlow</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5bd6'/%3E%3Crect x='7' y='8' width='18' height='4' rx='2' fill='white' opacity='.95'/%3E%3Crect x='7' y='14' width='12' height='4' rx='2' fill='white' opacity='.7'/%3E%3Crect x='7' y='20' width='7' height='4' rx='2' fill='white' opacity='.5'/%3E%3C/svg%3E" />
+
+  <!--
+    Classic script: applies the stored theme before first paint without inline JS.
+    It exposes window.TaskFlowTheme for the ES modules loaded below.
+  -->
+  <script src="js/theme.js"></script>
+
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar__brand">
+        <a class="brand" href="#/dashboard" aria-label="TaskFlow home">
+          <span class="brand__mark" aria-hidden="true">
+            <!-- Original TaskFlow mark: three descending bars representing flow. -->
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect x="4" y="5" width="24" height="6" rx="3" fill="currentColor" opacity=".95"/>
+              <rect x="4" y="13" width="16" height="6" rx="3" fill="currentColor" opacity=".7"/>
+              <rect x="4" y="21" width="9" height="6" rx="3" fill="currentColor" opacity=".45"/>
+            </svg>
+          </span>
+          <span class="brand__name">TaskFlow</span>
+        </a>
+        <button class="icon-button sidebar__collapse" type="button" data-sidebar-toggle aria-label="Collapse sidebar" title="Collapse sidebar">
+          <i data-lucide="panel-left-close" class="theme-icon--expanded" aria-hidden="true"></i>
+          <i data-lucide="panel-left-open" class="theme-icon--collapsed" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar__nav" aria-label="Workspace">
+        <p class="sidebar__label">Workspace</p>
+        <ul class="nav-list" data-nav-list></ul>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="profile">
+          <span class="avatar" aria-hidden="true">AM</span>
+          <span class="profile__text">
+            <span class="profile__name">Alex Morgan</span>
+            <span class="profile__role">Demo workspace</span>
+          </span>
+          <button class="icon-button" type="button" data-profile-menu aria-label="Account menu" title="Account menu">
+            <i data-lucide="more-horizontal" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
+
+    <header class="topbar">
+      <div class="topbar__left">
+        <button class="icon-button mobile-nav-toggle" type="button" data-mobile-nav-toggle aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+        <div class="breadcrumb" aria-label="Breadcrumb">
+          <span class="breadcrumb__root">TaskFlow</span>
+          <span class="breadcrumb__separator" aria-hidden="true">/</span>
+          <span class="breadcrumb__current" data-topbar-title>Dashboard</span>
+        </div>
+      </div>
+
+      <div class="topbar__center">
+        <div class="search">
+          <i data-lucide="search" class="search__icon" aria-hidden="true"></i>
+          <input class="search__input" type="search" data-search-input placeholder="Search tasks…" aria-label="Search tasks" autocomplete="off" />
+          <kbd class="search__kbd" aria-hidden="true">/</kbd>
+        </div>
+      </div>
+
+      <div class="topbar__right">
+        <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+          <i data-lucide="sun" class="theme-icon theme-icon--sun" aria-hidden="true"></i>
+          <i data-lucide="moon" class="theme-icon theme-icon--moon" aria-hidden="true"></i>
+        </button>
+        <button class="icon-button" type="button" data-notifications aria-label="Notifications" title="Notifications">
+          <i data-lucide="bell" aria-hidden="true"></i>
+          <span class="notification-dot" aria-hidden="true"></span>
+        </button>
+        <span class="topbar__divider" aria-hidden="true"></span>
+        <button class="profile-chip" type="button" data-profile-menu aria-label="Account: Alex Morgan">
+          <span class="avatar avatar--sm" aria-hidden="true">AM</span>
+          <span class="profile-chip__name">Alex Morgan</span>
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content" id="main-content" data-route-outlet tabindex="-1">
+      <div class="page-container">
+        <!-- Route content is injected here by js/router.js -->
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-host" data-modal-host></div>
+  <div class="toast-host" data-toast-host aria-live="polite"></div>
+
+  <!-- Vendored Lucide UMD build (pinned v0.468.0). Loaded before the deferred module. -->
+  <script src="js/vendor/lucide.min.js"></script>
+</body>
+</html>
